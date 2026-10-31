@@ -48,8 +48,9 @@ foreach ($cand in @(@('py', '-3'), @('python'))) {
     if (-not (Get-Command $cand[0] -ErrorAction SilentlyContinue)) { continue }
     $exe = $cand[0]; $extra = @($cand | Select-Object -Skip 1)
     try {
-        $v = Native 'python' { & $exe @extra -c "import sys; print('%d.%d' % sys.version_info[:2])" } -Capture
-        if ($v) { $PyExe = $exe; $PyArgs = $extra; $pyVer = [version]("$($v[0])".Trim()); break }
+        # @(): tek satırlık çıktı düz string döner; o zaman $v[0] sürümün yalnızca ilk karakteri olur
+        $v = @(Native 'python' { & $exe @extra -c "import sys; print('%d.%d' % sys.version_info[:2])" } -Capture)
+        if ($v) { $pyVer = [version]("$($v[0])".Trim()); $PyExe = $exe; $PyArgs = $extra; break }
     } catch { continue }
 }
 if (-not $PyExe) {

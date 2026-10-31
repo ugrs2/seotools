@@ -156,6 +156,12 @@ def finish_login(redirected_url: str) -> Path:
     return TOKEN_FILE
 
 
+class _CallbackServer(http.server.HTTPServer):
+    # Windows'ta SO_REUSEADDR başka bir sürecin dinlediği portu paylaştırır (0.0.0.0:PORT açıkken 127.0.0.1:PORT
+    # bağlanır, dönüş yanlış sürece gidebilir); kapalıyken bağlanma hata verir ve aşağıdaki mesaj gösterilir.
+    allow_reuse_address = os.name != "nt"
+
+
 def interactive_login(client_json: str | None = None) -> Path:
     """Yerel makinede: tarayıcıyı açar ve dönüşü 127.0.0.1:PORT'ta yakalar."""
     url = start_login(client_json)
@@ -173,7 +179,7 @@ def interactive_login(client_json: str | None = None) -> Path:
             pass
 
     try:
-        srv = http.server.HTTPServer(("127.0.0.1", PORT), Handler)
+        srv = _CallbackServer(("127.0.0.1", PORT), Handler)
     except OSError as exc:
         raise SystemExit(
             f"127.0.0.1:{PORT} dinlenemedi ({exc}). Port Windows'ta ayrılmış veya kullanımda olabilir "

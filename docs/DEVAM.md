@@ -29,11 +29,19 @@ Kurulum yeri: Windows sunucu, `C:\Projects\seotools`, Claude Code bu klasörde �
 - 9 birim testi (`python -m unittest discover -s tests -t .`)
 - GSC kuralları sentetik GSC verisiyle uçtan uca denendi
 
+**Windows sunucuda test edildi (2026-11-01; Windows Server 2022, PowerShell 5.1, Node 24.18, Python 3.11.5):**
+- `kurulum.ps1` Claude Code içinden (çıktı yönlendirilmiş) iki kez üst üste çalıştı, ikisi de çıkış kodu 0.
+  İlk çalıştırmada Python sürüm kontrolü hatası düzeltildi (tek satırlık `Native -Capture` çıktısı string dönüyordu).
+- `durum` çalışıyor; 9 birim testi geçiyor; FreeCrawl MCP sunucusu stdio'da yanıt veriyor (105 araç).
+- Yerel sahte haber sitesiyle `denetim --gsc-yok` uçtan uca: crawl → dışa aktarma → haber sitemap'i → kurallar → rapor,
+  ikinci çalıştırmada "önceki rapora göre değişim" ve `analiz` dahil. Türkçe karakterler SQLite, `heads.jsonl` ve
+  raporda doğru. Beklenen bulgular çıktı (şemasız haber, 48 saatten eski sitemap kaydı, dar görsel, noindex, 404).
+- `gsc-giris` port kontrolü: Windows'ta `HTTPServer`'ın `SO_REUSEADDR`'ı, başka sürecin `0.0.0.0:8765`'ini
+  paylaşıp hatayı gizliyordu; Windows'ta kapatıldı, artık açıklayıcı hata veriyor.
+
 **Henüz denenmedi:**
-1. **Windows'ta hiçbir şey çalıştırılmadı.** `scripts/kurulum.ps1` sözdizimi bile çalıştırılarak doğrulanmadı
-   (PowerShell ortamda yoktu). Bağımsız bir Windows uyumluluk incelemesi yapıldı ve bulguları uygulandı: 5.1'de native
-   stderr'in betiği durdurması, `npm ci`, PATH yenileme, Node 22.19 alt sınırı, sqlite URI/UNC, UTF-8 konsol,
-   OAuth port hatası, Git Bash için düz eğik çizgi. Yine de sahada test edilmeli.
+1. **Windows'ta kalanlar:** gerçek `gsc-giris` (tarayıcı onayı), Görev Zamanlayıcı ile zamanlanmış denetim,
+   Claude Code'un `.mcp.json` üzerinden FreeCrawl MCP'yi yüklemesi (oturum yeniden başlatılınca).
 2. **Gerçek GSC API çağrıları** (kimlik bilgisi yoktu): `searchAnalytics.query` (`type`: web/discover/googleNews/news),
    `sitemaps.list`, `urlInspection.index.inspect`.
 3. **Gerçek bir haber sitesi**: NewsArticle ayrıştırma ve haber sitemap kuralları yalnızca örnek veriyle test edildi.
@@ -44,17 +52,16 @@ Kurulum yeri: Windows sunucu, `C:\Projects\seotools`, Claude Code bu klasörde �
 
 (Claude Code'un Bash aracı Git Bash'tir; aşağıdaki komutlar düz eğik çizgiyle yazıldı.)
 
-1. Kurulum: `powershell -ExecutionPolicy Bypass -File scripts/kurulum.ps1` → `.venv/Scripts/python.exe -m seotools durum`.
-   Hata olursa düzelt, bu dosyaya not et. Node/Python/Git kurulumdan sonra görünmüyorsa kullanıcıdan Claude Code'u
-   yeniden başlatmasını iste (PATH).
-2. Testler: `.venv/Scripts/python.exe -m unittest discover -s tests -t .` (Windows'ta da geçmeli).
-3. `config/siteler.yaml`: kullanıcıdan her site için ana URL, GSC mülk adı ve URL kalıplarını al
+1. ✓ Kurulum: `powershell -ExecutionPolicy Bypass -File scripts/kurulum.ps1` → `.venv/Scripts/python.exe -m seotools durum`.
+2. ✓ Testler: `.venv/Scripts/python.exe -m unittest discover -s tests -t .`
+3. `config/siteler.yaml` (kurulum örnekten kopyaladı, henüz `ornekhaber` duruyor): kullanıcıdan her site için ana URL, GSC mülk adı ve URL kalıplarını al
    (haber detay, kategori, etiket, yazar, galeri, video). `sayfa_turleri` regex'lerini gerçek URL örnekleriyle doğrula.
 4. İlk crawl, GSC'siz ve küçük: `crawl.max_url: 2000` ile `denetim <site> --gsc-yok`. `ozet.md`'deki
    "Sayfa türleri" dağılımına bak; "diger" çok yüksekse regex'leri düzelt. Haber sayfalarında NewsArticle
    doğru okunuyor mu `export/heads.jsonl` üzerinden kontrol et.
 5. GSC: README → "GSC bağlantısı" ve `/gsc-baglan`. `gsc-giris` uzun süre bekler; kullanıcı kendi PowerShell
-   penceresinde çalıştırmalı. Varsayılan tarayıcı Edge/Chrome olmalı (IE11 Google girişini engeller).
+   penceresinde çalıştırmalı. Varsayılan tarayıcı Edge/Chrome olmalı (IE11 Google girişini engeller; bu sunucuda Chrome).
+   **Bu sunucuda 8765 başka bir uygulamada** (`python ui.py --host 0.0.0.0`): önce `$env:GSC_OAUTH_PORT = 53682`.
    Ardından `gsc-mulkler` ile mülk adlarını `siteler.yaml` ile eşleştir.
 6. Tam denetim ve sonuçların kullanıcıyla birlikte değerlendirilmesi. Gereksiz gürültü üreten kuralların eşiklerini
    (`esikler`) ayarla. Kural yanlış pozitif veriyorsa testle birlikte düzelt.
@@ -65,6 +72,11 @@ Kurulum yeri: Windows sunucu, `C:\Projects\seotools`, Claude Code bu klasörde �
 - Node alt sınırı 22.19: FreeCrawl'ın kilitli undici 8 sürümü bunu istiyor; TR etiketleri için de 22.18+ gerekiyor.
 - `kurulum.ps1` tüm native komutları `Native` yardımcısıyla çalıştırır (Windows PowerShell 5.1'de yönlendirilmiş
   stderr satırları 'Stop' altında betiği sonlandırmasın diye). Yeni native komut eklerken bunu kullan.
+  `-Capture` çıktısını `@(...)` ile sar: tek satır string döner, `$v[0]` ilk karakter olur.
+- Sunucunun konsol kod sayfası cp1252: seotools stdout'u UTF-8'e çeviriyor; elle yazılan `python -c` betiklerinde
+  Türkçe yazdırmadan önce `sys.stdout.reconfigure(encoding='utf-8')` gerekir.
+- Repo özel: bu sunucuda Git Credential Manager'ın giriş penceresi görünmüyor; `ugrs2` girişi
+  `GCM_GUI_PROMPT=false` + `git credential-manager github login --device` ile yapıldı ve kayıtlı.
 - FreeCrawl CLI, `--json` modunda 4xx/5xx bulunca sıfır olmayan çıkış kodu verir; `freecrawl.py` bunu hata saymaz, JSON'a bakar.
 - FreeCrawl gövdeleri zstd + sözlükle sıkıştırır; HTML'e Python'dan değil `freecrawl_export.mjs` / MCP `get_url_source` ile erişilir.
 - `indexability` değerleri: `indexable` veya `non-indexable:<neden>` (noindex, canonical, redirect, client-error, server-error, robots-blocked, no-response).
