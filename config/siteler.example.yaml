@@ -1,0 +1,37 @@
+# seotools site yapılandırması.
+# Bu dosyayı config/siteler.yaml olarak kopyalayın.
+
+# Tüm siteler için ortak eşikler (isteğe bağlı; varsayılanlar seotools/config.py içinde)
+esikler:
+  inceleme_limit: 300          # çalıştırma başına URL Inspection sorgusu (GSC günlük kotası mülk başına 2000)
+  min_gosterim_ctr: 500
+
+siteler:
+  ornekhaber:                                  # komutlarda kullanılacak kısa ad
+    url: https://www.ornekhaber.com/           # crawl başlangıç adresi (ana host)
+    gsc_mulk: sc-domain:ornekhaber.com         # GSC mülkü: "sc-domain:alanadi" veya "https://www.alanadi.com/"
+
+    crawl:
+      max_url: 20000          # haber sitelerinde arşiv çok büyük; ilk denemede düşük tutun
+      derinlik: 6
+      eszamanli: 8
+      rps: 5                  # saniyede istek; kendi sunucunuzu yormamak için
+      # user_agent: "Mozilla/5.0 (compatible; seotools)"
+      haric:                  # crawl dışında tutulacak URL regex'leri
+        - "/arama"
+        - "[?&]page=\\d{3,}"  # çok derin sayfalama
+      # basliklar: ["X-Seo-Audit: 1"]   # WAF'ta whitelist için özel başlık
+
+    # Sayfa türü sınıflandırması: URL yolu (+ sorgu) üzerinde regex, ilk eşleşen kazanır.
+    # Eşleşme yoksa: NewsArticle şeması veya og:type=article olan sayfalar "makale" sayılır.
+    sayfa_turleri:
+      anasayfa: "^/$"
+      makale: "-\\d{5,}$|/haber/"
+      kategori: "^/kategori/"
+      etiket: "^/etiket/"
+      yazar: "^/yazar/"
+      galeri: "^/galeri/"
+      video: "^/video/"
+
+    # Google News sitemap (bulunmazsa robots.txt ve sitemap index içinden aranır)
+    # haber_sitemap: https://www.ornekhaber.com/sitemap-news.xml

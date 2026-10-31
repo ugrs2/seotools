@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "freecrawl": {
+      "command": "node",
+      "args": ["vendor/FreeCrawl-SEO-Tool/apps/mcp-server/dist/index.js"]
+    }
+  }
+}

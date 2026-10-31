@@ -1,0 +1,11 @@
+# Çalıştırma verisi (crawl veritabanları, GSC ham verisi) — büyük olabilir
+data/
+vendor/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Kimlik bilgileri asla repoya girmesin
+client_secret*.json
+*token*.json
+.env
