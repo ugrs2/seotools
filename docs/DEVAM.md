@@ -54,7 +54,9 @@ Kurulum yeri: Windows sunucu, `C:\Projects\seotools`, Claude Code bu klasörde �
 
 1. ✓ Kurulum: `powershell -ExecutionPolicy Bypass -File scripts/kurulum.ps1` → `.venv/Scripts/python.exe -m seotools durum`.
 2. ✓ Testler: `.venv/Scripts/python.exe -m unittest discover -s tests -t .`
-3. `config/siteler.yaml` (kurulum örnekten kopyaladı, henüz `ornekhaber` duruyor): kullanıcıdan her site için ana URL, GSC mülk adı ve URL kalıplarını al
+3. `config/siteler.yaml` (kurulum örnekten kopyaladı, henüz `ornekhaber` duruyor). Kullanıcı siteleri
+   `python -m seotools arayuz` (http://127.0.0.1:8710/) ile girecek: URL kalıplarını oradan seçiyor.
+   Arayüz yerel sahte siteyle uçtan uca denendi (keşif → tür seçimi → kaydet → denetim → rapor).: kullanıcıdan her site için ana URL, GSC mülk adı ve URL kalıplarını al
    (haber detay, kategori, etiket, yazar, galeri, video). `sayfa_turleri` regex'lerini gerçek URL örnekleriyle doğrula.
 4. İlk crawl, GSC'siz ve küçük: `crawl.max_url: 2000` ile `denetim <site> --gsc-yok`. `ozet.md`'deki
    "Sayfa türleri" dağılımına bak; "diger" çok yüksekse regex'leri düzelt. Haber sayfalarında NewsArticle

@@ -26,6 +26,17 @@ EXPECTED_CTR = {1: 0.28, 2: 0.15, 3: 0.10, 4: 0.07, 5: 0.05, 6: 0.04, 7: 0.032, 
 DEFAULT_PAGE_TYPES = [("anasayfa", r"^/$")]
 
 
+def compile_page_types(page_types: dict[str, str]) -> list[tuple[str, re.Pattern]]:
+    return [(k, re.compile(v)) for k, v in page_types.items()] + [(k, re.compile(v)) for k, v in DEFAULT_PAGE_TYPES]
+
+
+def match_page_type(types: list[tuple[str, re.Pattern]], url: str) -> str | None:
+    """URL yolu (+ sorgu) üzerinde ilk eşleşen sayfa türü. Arayüzdeki önizleme de bunu kullanır."""
+    p = urlsplit(url)
+    path = p.path + (f"?{p.query}" if p.query else "")
+    return next((name for name, rx in types if rx.search(path)), None)
+
+
 # --- Veri yükleme --------------------------------------------------------------
 
 def _ro_connect(db: Path) -> sqlite3.Connection:
@@ -99,13 +110,10 @@ class Context:
 
     def page_type(self, url: str) -> str:
         if not self._types:
-            pats = list(self.site.page_types.items()) or []
-            self._types = [(k, re.compile(v)) for k, v in pats] + [(k, re.compile(v)) for k, v in DEFAULT_PAGE_TYPES]
-        p = urlsplit(url)
-        path = p.path + (f"?{p.query}" if p.query else "")
-        for name, rx in self._types:
-            if rx.search(path):
-                return name
+            self._types = compile_page_types(self.site.page_types)
+        name = match_page_type(self._types, url)
+        if name:
+            return name
         h = self.heads.get(url)
         if h and (h.get("article") or h.get("og_type") == "article"):
             return "makale"

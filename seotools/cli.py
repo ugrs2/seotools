@@ -6,6 +6,7 @@ Komutlar
   gsc-giris                 Search Console OAuth girişi (bkz. --baslat / --bitir / --istemci)
   gsc-mulkler               Hesabın erişebildiği GSC mülklerini listeler
   durum                     Kurulum ve kimlik bilgisi durumunu gösterir
+  arayuz [--port]           Site yapılandırma arayüzü (http://127.0.0.1:8710/)
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from . import analyze, freecrawl, gsc, gsc_auth, report, sitemaps
+from . import analyze, arayuz, freecrawl, gsc, gsc_auth, report, sitemaps
 from .config import DATA_DIR, FREECRAWL_DIR, Site, get_site, load_sites
 from .util import norm_url, write_json
 
@@ -154,6 +155,10 @@ def cmd_durum(a) -> None:
     print(f"  FreeCrawl dizini: {FREECRAWL_DIR}\n  Veri dizini: {DATA_DIR}")
 
 
+def cmd_arayuz(a) -> None:
+    arayuz.serve(a.port, open_browser=not a.tarayici_yok)
+
+
 def main(argv: list[str] | None = None) -> None:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -186,6 +191,10 @@ def main(argv: list[str] | None = None) -> None:
 
     sub.add_parser("gsc-mulkler", help="GSC mülklerini listele").set_defaults(fn=cmd_gsc_mulkler)
     sub.add_parser("durum", help="kurulum durumu").set_defaults(fn=cmd_durum)
+    ar = sub.add_parser("arayuz", help="site yapılandırma arayüzü")
+    ar.add_argument("--port", type=int, default=8710)
+    ar.add_argument("--tarayici-yok", action="store_true", help="tarayıcıyı otomatik açma")
+    ar.set_defaults(fn=cmd_arayuz)
 
     a = p.parse_args(argv)
     try:

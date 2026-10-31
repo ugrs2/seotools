@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>seotools · Siteler</title>
+<style>
+:root {
+  --bg: #f6f6f3; --panel: #ffffff; --ink: #1d1f1e; --muted: #6b706d; --line: #e2e3df; --soft: #f0f1ed;
+  --accent: #0f6e5c; --accent-ink: #ffffff; --danger: #b3261e; --warn-bg: #fff4d6; --warn-ink: #6b4e00;
+  --ok: #1f7a3a; --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --t-anasayfa: #4c6ef5; --t-makale: #0f8a6c; --t-kategori: #d9480f; --t-etiket: #ae3ec9; --t-yazar: #1c7ed6;
+  --t-galeri: #e8590c; --t-video: #c2255c; --t-diger: #adb5bd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151716; --panel: #1d201f; --ink: #e8eae8; --muted: #9aa19d; --line: #2e3230; --soft: #252927;
+    --accent: #3fbf9f; --accent-ink: #0b1311; --danger: #ff6b61; --warn-bg: #3a3116; --warn-ink: #f5d77a; --ok: #63d483;
+    --t-diger: #5c636a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+header { display: flex; align-items: baseline; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { font-size: 16px; margin: 0; letter-spacing: .2px; white-space: nowrap; }
+header .cfg { color: var(--muted); font-family: var(--mono); font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: calc(100vh - 52px); }
+aside { border-right: 1px solid var(--line); padding: 16px 12px; background: var(--panel); }
+aside button.site { display: block; width: 100%; text-align: left; border: 0; background: none; color: inherit; padding: 8px 10px; border-radius: 8px; cursor: pointer; font: inherit; }
+aside button.site:hover { background: var(--soft); }
+aside button.site.active { background: var(--soft); box-shadow: inset 3px 0 0 var(--accent); }
+aside .k { font-weight: 600; }
+aside .u { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+main { padding: 20px 28px 80px; max-width: 1180px; }
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+section.card h2 { font-size: 14px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+label.wide { grid-column: 1 / -1; }
+input, select, textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); border-color: var(--accent); }
+textarea { min-height: 64px; resize: vertical; font-family: var(--mono); font-size: 12.5px; }
+.mono { font-family: var(--mono); font-size: 12.5px; }
+button.btn { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+button.btn:hover { background: var(--soft); }
+button.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.btn.danger { color: var(--danger); }
+button.btn:disabled { opacity: .55; cursor: default; }
+button.new { width: 100%; margin-bottom: 10px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.note { background: var(--warn-bg); color: var(--warn-ink); padding: 8px 12px; border-radius: 8px; font-size: 12.5px; margin: 10px 0 0; }
+.msg { font-size: 13px; }
+.msg.ok { color: var(--ok); } .msg.err { color: var(--danger); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ex { color: var(--muted); font-family: var(--mono); font-size: 11.5px; overflow-wrap: anywhere; }
+.ex div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 460px; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; color: #fff; background: var(--t-diger); }
+.mismatch { color: var(--danger); font-size: 11.5px; }
+.typerow { display: grid; grid-template-columns: 110px minmax(0, 1fr) 70px; gap: 10px; align-items: center; margin-bottom: 8px; }
+.typerow .cnt { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--soft); margin: 6px 0 12px; }
+.bar span { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+pre.log { background: var(--soft); border-radius: 8px; padding: 10px 12px; font-family: var(--mono); font-size: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; margin: 10px 0 0; }
+.report { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 6px; overflow-x: auto; }
+.report h1 { font-size: 17px; } .report h2 { font-size: 15px; margin-top: 18px; } .report h3 { font-size: 14px; }
+.report code { font-family: var(--mono); font-size: 12px; background: var(--soft); padding: 0 4px; border-radius: 4px; }
+.hidden { display: none !important; }
+.spin::after { content: ""; display: inline-block; width: 11px; height: 11px; margin-left: 8px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: s .8s linear infinite; vertical-align: -1px; }
+@keyframes s { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; }
+  aside { border-right: 0; border-bottom: 1px solid var(--line); }
+  main { padding: 16px; }
+  .typerow { grid-template-columns: 90px minmax(0, 1fr) 50px; }
+}
+</style>
+</head>
+<body>
+<header><h1>seotools · Siteler</h1><span class="cfg" id="cfg"></span></header>
+<div class="layout">
+  <aside>
+    <button class="btn new" id="yeni">+ Yeni site</button>
+    <div id="liste"></div>
+  </aside>
+  <main>
+    <section class="card">
+      <h2 id="baslik">Yeni site</h2>
+      <p class="sub">Kısa ad komutlarda ve klasör adlarında kullanılır (ör. <span class="mono">denetim ornekhaber</span>).</p>
+      <div class="grid">
+        <label>Kısa ad<input id="anahtar" class="mono" placeholder="ornekhaber" autocomplete="off"></label>
+        <label>Ana URL (crawl başlangıcı)<input id="url" class="mono" placeholder="https://www.ornekhaber.com/" autocomplete="off"></label>
+        <label>GSC mülkü<input id="gsc" class="mono" list="gscliste" placeholder="sc-domain:ornekhaber.com" autocomplete="off"><datalist id="gscliste"></datalist></label>
+        <label>Haber sitemap'i (boşsa robots.txt'den aranır)<input id="haber" class="mono" placeholder="https://www.ornekhaber.com/sitemap-news.xml" autocomplete="off"></label>
+      </div>
+      <p class="sub" id="gscnot" style="margin:8px 0 0"></p>
+    </section>
+
+    <section class="card">
+      <h2>Crawl ayarları</h2>
+      <p class="sub">Kendi sunucularınız taranır. İlk denemede URL sınırını düşük tutun; hız değerlerini artırmadan önce sunucu yükünü düşünün.</p>
+      <div class="grid">
+        <label>En fazla URL<input id="max_url" type="number" min="1"></label>
+        <label>Derinlik<input id="derinlik" type="number" min="1"></label>
+        <label>Eşzamanlı istek<input id="eszamanli" type="number" min="1"></label>
+        <label>Saniyede istek (rps)<input id="rps" type="number" min="0.1" step="0.1"></label>
+        <label class="wide">User-Agent (isteğe bağlı)<input id="ua" class="mono" placeholder="FreeCrawl varsayılanı"></label>
+        <label class="wide">Hariç tutulan URL'ler (her satıra bir regex)<textarea id="haric" placeholder="/arama&#10;[?&amp;]page=\d{3,}"></textarea></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Sayfa türleri</h2>
+      <p class="sub">Sitemap'lerden ve anasayfadan URL örnekleri toplanır, benzer URL'ler kalıp olarak gruplanır. Her kalıbın türünü seçin; regex'ler otomatik oluşur ve aşağıda örneklerle denenir.</p>
+      <div class="row">
+        <button class="btn primary" id="kesfet">URL örneklerini topla</button>
+        <span class="msg" id="kesfetmsg"></span>
+      </div>
+      <details id="elleurl"><summary>Kendi örnek URL'lerimi ekle</summary>
+        <textarea id="ekurl" placeholder="https://www.ornekhaber.com/galeri/...&#10;https://www.ornekhaber.com/video/..." style="width:100%;margin-top:8px"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="ekle">Ekle ve grupla</button></div>
+      </details>
+      <div id="kaynaklar" class="sub" style="margin-top:10px"></div>
+      <div id="gruplarwrap" class="hidden" style="margin-top:6px">
+        <table>
+          <thead><tr><th>Kalıp</th><th style="text-align:right">URL</th><th>Örnekler</th><th style="width:150px">Tür</th></tr></thead>
+          <tbody id="gruplar"></tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:22px">Regex'ler</h2>
+      <p class="sub">Yukarıdan aşağıya denenir, ilk eşleşen tür kazanır. Elle de düzenleyebilirsiniz; bir kalıbın türünü değiştirmek o türün regex'ini yeniden oluşturur.</p>
+      <div id="regexler"></div>
+
+      <div id="onizleme" class="hidden">
+        <h2 style="margin-top:18px">Önizleme</h2>
+        <div class="bar" id="bar"></div>
+        <div class="legend" id="legend"></div>
+        <p class="sub" style="margin-top:8px">"Diğer": hiçbir regex eşleşmedi. Denetimde bunlardan NewsArticle şeması veya og:type=article olanlar yine "makale" sayılır.</p>
+        <details id="digerwrap"><summary>Eşleşmeyen örnekler</summary><div class="ex" id="diger"></div></details>
+      </div>
+    </section>
+
+    <div class="row" style="margin:-4px 0 18px">
+      <button class="btn primary" id="kaydet">Kaydet</button>
+      <button class="btn danger hidden" id="sil">Siteyi sil</button>
+      <span class="msg" id="kaydetmsg"></span>
+    </div>
+
+    <section class="card hidden" id="denetimkart">
+      <h2>Denetim</h2>
+      <p class="sub">Kaydedilmiş ayarlarla çalışır. Büyük sitelerde uzun sürebilir; pencere kapansa da devam eder.</p>
+      <div class="row">
+        <button class="btn primary" id="baslat">Denetimi başlat</button>
+        <label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="gscdahil" disabled> GSC verisini dahil et</label>
+        <span class="msg" id="denetimmsg"></span>
+      </div>
+      <pre class="log hidden" id="log"></pre>
+      <div class="report hidden" id="rapor"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TR = { anasayfa: "Anasayfa", makale: "Haber / makale", kategori: "Kategori", etiket: "Etiket", yazar: "Yazar",
+             galeri: "Galeri", video: "Video", diger: "Diğer" };
+const S = { siteler: {}, turler: [], yeniCrawl: {}, secili: null, urls: [], gruplar: [], grupTur: {},
+            eslesen: {}, gscVar: false, poll: null };
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function color(t) { return `var(--t-${TR[t] ? t : "diger"})`; }
+function msg(id, text, cls = "") { const el = $(id); el.textContent = text; el.className = "msg " + cls; }
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opt);
+  const data = await r.json().catch(() => ({ hata: `HTTP ${r.status}` }));
+  if (!r.ok) throw new Error(data.hata || `HTTP ${r.status}`);
+  return data;
+}
+
+// --- Site listesi ve form ---------------------------------------------------------
+async function yukle(secilecek) {
+  const d = await api("/api/siteler");
+  Object.assign(S, { siteler: d.siteler, turler: d.turler, yeniCrawl: d.yeni_crawl });
+  $("cfg").textContent = d.config;
+  const keys = Object.keys(S.siteler);
+  $("liste").innerHTML = keys.length ? keys.map(k => `<button class="site" data-k="${esc(k)}"><div class="k">${esc(k)}</div><div class="u">${esc(S.siteler[k].url)}</div></button>`).join("")
+                                     : `<p class="sub">Henüz site yok.</p>`;
+  document.querySelectorAll("button.site").forEach(b => b.onclick = () => sec(b.dataset.k));
+  sec(secilecek !== undefined ? secilecek : (keys[0] ?? null));
+}
+
+function sec(key) {
+  S.secili = key;
+  document.querySelectorAll("button.site").forEach(b => b.classList.toggle("active", b.dataset.k === key));
+  const s = key ? S.siteler[key] : { crawl: S.yeniCrawl };
+  const c = s.crawl || {};
+  $("baslik").textContent = key ? key : "Yeni site";
+  $("anahtar").value = key || "";
+  $("url").value = s.url || "";
+  $("gsc").value = s.gsc_mulk || "";
+  $("haber").value = Array.isArray(s.haber_sitemap) ? s.haber_sitemap[0] : (s.haber_sitemap || "");
+  for (const f of ["max_url", "derinlik", "eszamanli", "rps"]) $(f).value = c[f] ?? S.yeniCrawl[f] ?? "";
+  $("ua").value = c.user_agent || "";
+  $("haric").value = (c.haric || []).join("\n");
+  regexCiz(s.sayfa_turleri || {});
+  Object.assign(S, { urls: [], gruplar: [], grupTur: {}, eslesen: {} });
+  $("gruplarwrap").classList.add("hidden"); $("onizleme").classList.add("hidden");
+  $("kaynaklar").textContent = ""; msg("kesfetmsg", ""); msg("kaydetmsg", ""); msg("denetimmsg", "");
+  $("sil").classList.toggle("hidden", !key);
+  $("denetimkart").classList.toggle("hidden", !key);
+  $("log").classList.add("hidden"); $("rapor").classList.add("hidden");
+  placeholderGuncelle();
+  if (key) denetimDurumu(true);
+}
+
+function regexCiz(tipler) {
+  const extra = Object.keys(tipler).filter(t => !S.turler.includes(t));
+  $("regexler").innerHTML = [...S.turler, ...extra].map(t => `
+    <div class="typerow"><span><span class="pill" style="background:${color(t)}">${esc(TR[t] || t)}</span></span>
+    <input class="mono rx" data-t="${esc(t)}" value="${esc(tipler[t] || "")}" placeholder="${t === "anasayfa" ? "^/$ (varsayılan)" : "boş = kullanılmaz"}">
+    <span class="cnt" data-c="${esc(t)}"></span></div>`).join("");
+  document.querySelectorAll("input.rx").forEach(i => i.oninput = () => deneGecikmeli());
+}
+
+function regexler() {
+  const o = {};
+  document.querySelectorAll("input.rx").forEach(i => { if (i.value.trim()) o[i.dataset.t] = i.value.trim(); });
+  return o;
+}
+
+function placeholderGuncelle() {
+  try {
+    const host = new URL($("url").value).hostname.replace(/^www\./, "");
+    $("gsc").placeholder = `sc-domain:${host}`;
+    if (!S.secili && !$("anahtar").value) $("anahtar").placeholder = host.split(".")[0].toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  } catch { /* URL henüz eksik */ }
+}
+
+function formuOku() {
+  return {
+    url: $("url").value.trim(), gsc_mulk: $("gsc").value.trim(), haber_sitemap: $("haber").value.trim(),
+    crawl: { max_url: $("max_url").value, derinlik: $("derinlik").value, eszamanli: $("eszamanli").value, rps: $("rps").value,
+             user_agent: $("ua").value, haric: $("haric").value.split("\n") },
+    sayfa_turleri: regexler(),
+  };
+}
+
+// --- Keşif, gruplar, önizleme -------------------------------------------------------
+async function kesfet() {
+  const url = $("url").value.trim();
+  if (!url) return msg("kesfetmsg", "Önce ana URL'yi yazın.", "err");
+  $("kesfet").disabled = true; $("kesfet").classList.add("spin"); msg("kesfetmsg", "Sitemap'ler ve anasayfa okunuyor…");
+  try {
+    const d = await api("/api/kesfet", { url });
+    S.urls = d.urls;
+    $("kaynaklar").innerHTML = d.kaynaklar.map(k => `${esc(k.tur || "?")}: <span class="mono">${esc(k.kaynak)}</span> — ${k.http === 200 ? `${k.adet} kayıt` : `<span class="mismatch">${esc(k.hata || "HTTP " + k.http)}</span>`}`).join("<br>")
+      + (d.baska_host ? `<br>${d.baska_host} link başka host'a gidiyor, alınmadı.` : "");
+    await grupla();
+    msg("kesfetmsg", `${S.urls.length} URL, ${S.gruplar.length} kalıp.`, "ok");
+  } catch (e) { msg("kesfetmsg", e.message, "err"); }
+  finally { $("kesfet").disabled = false; $("kesfet").classList.remove("spin"); }
+}
+
+async function ekle() {
+  const yeni = $("ekurl").value.split(/\s+/).map(s => s.trim()).filter(s => /^https?:\/\//.test(s));
+  S.urls = [...new Set([...S.urls, ...yeni])];
+  $("ekurl").value = "";
+  await grupla();
+  msg("kesfetmsg", `${S.urls.length} URL, ${S.gruplar.length} kalıp.`, "ok");
+}
+
+async function grupla() {
+  const d = await api("/api/grupla", { urls: S.urls });
+  S.gruplar = d.gruplar;
+  const mevcut = regexler();
+  const elle = Object.keys(mevcut).some(t => t !== "anasayfa");
+  S.grupTur = {};
+  if (elle) {
+    // Kayıtlı regex'ler varsa seçimler onlardan okunur, regex'ler değiştirilmez
+    const p = await api("/api/dene", { urls: [], sayfa_turleri: mevcut, gruplar: Object.fromEntries(S.gruplar.map(g => [g.kalip, g.ornekler[0]])) });
+    for (const g of S.gruplar) S.grupTur[g.kalip] = p.gruplar[g.kalip] === "diger" ? "" : p.gruplar[g.kalip];
+  } else {
+    for (const g of S.gruplar) S.grupTur[g.kalip] = g.onerilen || "";
+    for (const t of S.turler) yenidenOlustur(t);
+  }
+  gruplarCiz();
+  await dene();
+}
+
+function gruplarCiz() {
+  const secenek = (sel) => [`<option value="">— seçilmedi —</option>`, ...S.turler.map(t => `<option value="${t}" ${t === sel ? "selected" : ""}>${esc(TR[t])}</option>`)].join("");
+  $("gruplar").innerHTML = S.gruplar.map((g, i) => {
+    const e = S.eslesen[g.kalip];
+    const sel = S.grupTur[g.kalip] || "";
+    const uyari = e && sel && e !== sel ? `<div class="mismatch">şu an "${esc(TR[e] || e)}" olarak eşleşiyor</div>` : "";
+    return `<tr><td class="mono">${esc(g.kalip)}</td><td class="n">${g.adet}</td>
+      <td class="ex">${g.ornekler.slice(0, 3).map(u => `<div title="${esc(u)}">${esc(u)}</div>`).join("")}</td>
+      <td><select data-i="${i}">${secenek(sel)}</select>${uyari}</td></tr>`;
+  }).join("");
+  $("gruplarwrap").classList.toggle("hidden", !S.gruplar.length);
+  document.querySelectorAll("#gruplar select").forEach(s => s.onchange = () => {
+    const g = S.gruplar[+s.dataset.i];
+    const eski = S.grupTur[g.kalip];
+    S.grupTur[g.kalip] = s.value;
+    yenidenOlustur(eski); yenidenOlustur(s.value);
+    dene();
+  });
+}
+
+function yenidenOlustur(t) {
+  if (!t) return;
+  const input = document.querySelector(`input.rx[data-t="${t}"]`);
+  if (!input) return;
+  input.value = S.gruplar.filter(g => S.grupTur[g.kalip] === t).map(g => g.regex).join("|");
+}
+
+let deneT = null;
+function deneGecikmeli() { clearTimeout(deneT); deneT = setTimeout(dene, 300); }
+
+async function dene() {
+  if (!S.urls.length) return;
+  try {
+    const p = await api("/api/dene", { urls: S.urls, sayfa_turleri: regexler(), gruplar: Object.fromEntries(S.gruplar.map(g => [g.kalip, g.ornekler[0]])) });
+    S.eslesen = p.gruplar;
+    document.querySelectorAll("input.rx").forEach(i => i.style.borderColor = p.hatalar[i.dataset.t] ? "var(--danger)" : "");
+    document.querySelectorAll("[data-c]").forEach(c => { const t = p.turler[c.dataset.c]; c.textContent = p.hatalar[c.dataset.c] ? "hatalı" : (t ? t.adet : ""); });
+    const sira = Object.entries(p.turler).sort((a, b) => (a[0] === "diger") - (b[0] === "diger") || b[1].adet - a[1].adet);
+    $("bar").innerHTML = sira.map(([t, v]) => `<span title="${esc(TR[t] || t)}: ${v.adet}" style="width:${100 * v.adet / p.toplam}%;background:${color(t)}"></span>`).join("");
+    $("legend").innerHTML = sira.map(([t, v]) => `<span><i style="background:${color(t)}"></i>${esc(TR[t] || t)} <b>${v.adet}</b> (%${Math.round(100 * v.adet / p.toplam)})</span>`).join("");
+    const d = p.turler.diger;
+    $("diger").innerHTML = d ? d.ornekler.map(u => `<div title="${esc(u)}">${esc(u)}</div>`).join("") : "Hepsi eşleşti.";
+    $("onizleme").classList.remove("hidden");
+    gruplarCiz();
+  } catch (e) { msg("kesfetmsg", e.message, "err"); }
+}
+
+// --- Kaydet / sil ---------------------------------------------------------------------
+async function kaydet() {
+  const anahtar = $("anahtar").value.trim() || $("anahtar").placeholder;
+  try {
+    await api("/api/kaydet", { anahtar, eski_anahtar: S.secili, site: formuOku() });
+    const urls = S.urls, gruplar = S.gruplar, grupTur = S.grupTur;
+    await yukle(anahtar);
+    Object.assign(S, { urls, gruplar, grupTur });  // keşif sonuçları kayıttan sonra da kalsın
+    if (urls.length) { gruplarCiz(); await dene(); }
+    msg("kaydetmsg", "Kaydedildi: siteler.yaml (önceki hali siteler.yaml.bak).", "ok");
+  } catch (e) { msg("kaydetmsg", e.message, "err"); }
+}
+
+async function sil() {
+  if (!S.secili || !confirm(`'${S.secili}' siteler.yaml'dan silinsin mi? (Veri ve raporlar silinmez.)`)) return;
+  try { await api("/api/sil", { anahtar: S.secili }); await yukle(); }
+  catch (e) { msg("kaydetmsg", e.message, "err"); }
+}
+
+// --- Denetim ----------------------------------------------------------------------------
+async function baslat() {
+  try {
+    await api("/api/denetim", { anahtar: S.secili, gsc: $("gscdahil").checked });
+    msg("denetimmsg", "Başladı.", "ok");
+    denetimDurumu();
+  } catch (e) { msg("denetimmsg", e.message, "err"); }
+}
+
+async function denetimDurumu(ilk = false) {
+  clearTimeout(S.poll);
+  const key = S.secili;
+  if (!key) return;
+  const d = await api(`/api/is?site=${encodeURIComponent(key)}`);
+  if (key !== S.secili) return;
+  $("baslat").disabled = d.calisiyor;
+  $("baslat").classList.toggle("spin", d.calisiyor);
+  if (d.log.length) { $("log").textContent = d.log.join("\n"); $("log").classList.remove("hidden"); $("log").scrollTop = 1e9; }
+  if (d.calisiyor) { S.poll = setTimeout(denetimDurumu, 2000); return; }
+  if (!ilk && d.cikis !== null) msg("denetimmsg", d.cikis === 0 ? "Denetim bitti." : `Denetim hata ile bitti (kod ${d.cikis}); loga bakın.`, d.cikis === 0 ? "ok" : "err");
+  const r = await api(`/api/rapor?site=${encodeURIComponent(key)}`);
+  if (r.rapor && key === S.secili) { $("rapor").innerHTML = `<p class="sub mono">${esc(r.yol)}</p>` + md(r.rapor); $("rapor").classList.remove("hidden"); }
+}
+
+function md(text) {
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+  const out = []; let tablo = null, liste = false;
+  const kapat = () => { if (tablo) { out.push("<table>" + tablo.join("") + "</table>"); tablo = null; } if (liste) { out.push("</ul>"); liste = false; } };
+  for (const line of text.split("\n")) {
+    if (/^\|/.test(line)) {
+      if (/^\|[\s|:-]+\|$/.test(line)) continue;
+      const cells = line.replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()));
+      if (!tablo) { kapat(); tablo = [`<tr>${cells.map(c => `<th>${c}</th>`).join("")}</tr>`]; }
+      else tablo.push(`<tr>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`);
+      continue;
+    }
+    const h = line.match(/^(#{1,3})\s+(.*)/);
+    if (h) { kapat(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
+    if (/^\s*-\s+/.test(line)) { if (tablo) kapat(); if (!liste) { out.push("<ul>"); liste = true; } out.push(`<li>${inline(line.replace(/^\s*-\s+/, ""))}</li>`); continue; }
+    kapat();
+    if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  kapat();
+  return out.join("");
+}
+
+// --- Başlangıç --------------------------------------------------------------------------
+$("yeni").onclick = () => sec(null);
+$("kesfet").onclick = kesfet;
+$("ekle").onclick = ekle;
+$("kaydet").onclick = kaydet;
+$("sil").onclick = sil;
+$("baslat").onclick = baslat;
+$("url").oninput = placeholderGuncelle;
+yukle().catch(e => msg("kaydetmsg", e.message, "err"));
+api("/api/gsc-mulkler").then(d => {
+  S.gscVar = !d.hata;
+  $("gscliste").innerHTML = d.mulkler.map(m => `<option value="${esc(m)}">`).join("");
+  $("gscnot").textContent = d.hata || `${d.mulkler.length} GSC mülkü listede (kutuya tıklayın).`;
+  $("gscdahil").disabled = !S.gscVar;
+}).catch(() => {});
+</script>
+</body>
+</html>
