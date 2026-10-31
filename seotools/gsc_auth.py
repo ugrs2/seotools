@@ -46,7 +46,10 @@ class AuthMissing(RuntimeError):
 def _write_private(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1), encoding="utf-8")
-    os.chmod(path, 0o600)
+    try:
+        os.chmod(path, 0o600)  # Windows'ta etkisiz; dosya kullanıcı profilinin ACL'siyle korunur
+    except OSError:
+        pass
 
 
 def load_client(client_json: str | None = None) -> tuple[str, str]:

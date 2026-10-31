@@ -55,7 +55,8 @@ def _common_args(site: Site, db: Path) -> list[str]:
 def _run(cmd: list[str], log: Path) -> dict:
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("w", encoding="utf-8") as err:
-        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=err, text=True, env=_env())
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=err, text=True, encoding="utf-8", errors="replace",
+                              env=_env())
     # CLI 4xx/5xx bulunduğunda da sıfırdan farklı çıkış kodu verir (CI için);
     # bu bizim için hata değil, JSON özetine bakıyoruz.
     try:
@@ -99,7 +100,7 @@ def export(db: Path, out_dir: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run(
         ["node", str(EXPORTER), str(FREECRAWL_DIR), str(db), str(out_dir)],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=_env(),
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=_env(),
     )
     if proc.returncode != 0:
         raise SystemExit(f"Dışa aktarma başarısız: {proc.stderr[-2000:]}")

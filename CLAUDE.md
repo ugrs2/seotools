@@ -26,7 +26,9 @@ hem `RULES`'a tanım hem `analyze.py`'ye fonksiyon ekle, `tests/test_kurallar.py
 - `python -m seotools gsc-mulkler`: GSC mülkleri
 - Testler: `python -m unittest discover -s tests -t .`
 
-`.venv` varsa `.venv/bin/python` kullan.
+Python yorumlayıcısı: Windows'ta `.venv\Scripts\python.exe`, Linux/macOS'ta `.venv/bin/python`
+(aşağıda kısaca `python` yazıldı). Ana kurulum **Windows sunucuda** (`C:\Projects\seotools`); PowerShell kullanılıyor.
+Durum, açık işler ve sıradaki adımlar için `docs/DEVAM.md` dosyasına bak.
 
 ## Sorunları detaylandırırken
 
