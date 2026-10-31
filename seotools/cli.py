@@ -10,9 +10,11 @@ Komutlar
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import sys
 from datetime import datetime
+from pathlib import Path
 
 from . import analyze, freecrawl, gsc, gsc_auth, report, sitemaps
 from .config import DATA_DIR, FREECRAWL_DIR, Site, get_site, load_sites
@@ -97,7 +99,7 @@ def _analyze_and_report(ctx, info: dict) -> None:
     log(f"Rapor hazır: {out / 'ozet.md'}")
     print(f"\nÖzet: {len(own)} bulgu grubu (crawl×GSC×haber), {len(groups) - len(own)} FreeCrawl kontrolü.")
     for g in own[:10]:
-        print(f"  - [{g['onem']}] {g['baslik']} — {g['etki']['url_sayisi']} URL, {g['etki']['tiklama']} tıklama")
+        print(f"  - [{g['onem']}] {g['baslik']} — {g['etki']['adet']} kayıt, {g['etki']['tiklama']} tıklama")
 
 
 def cmd_analiz(a) -> None:
@@ -113,13 +115,15 @@ def cmd_gsc_giris(a) -> None:
         print(url)
         print("\n2) Onaydan sonra tarayıcı açılmayan bir http://127.0.0.1:8765/?state=...&code=... adresine gidecek.")
         print("   Adres çubuğundaki o adresin tamamını kopyalayıp şunu çalıştırın:")
-        print("   python -m seotools gsc-giris --bitir '<adres>'")
+        exe = Path(sys.executable).as_posix()
+        print(f'   {exe} -m seotools gsc-giris --bitir "<adres>"')
         return
     if a.bitir:
         path = gsc_auth.finish_login(a.bitir)
     else:
         path = gsc_auth.interactive_login(a.istemci)
-    print(f"✓ Giriş tamam. Refresh token kaydedildi: {path} (izin 600)")
+    korunma = "izin 600" if os.name != "nt" else "kullanıcı profilinin ACL'si ile korunur"
+    print(f"✓ Giriş tamam. Refresh token kaydedildi: {path} ({korunma})")
     print("  Geçici bir ortamdaysanız token'ı ortam değişkeni olarak saklayın: README → 'Kalıcı kimlik bilgisi'.")
 
 
@@ -151,6 +155,11 @@ def cmd_durum(a) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     p = argparse.ArgumentParser(prog="seotools", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 

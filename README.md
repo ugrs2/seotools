@@ -13,21 +13,48 @@ raporu okuyup sorunları kanıtla açıklar ve .NET tarafında düzeltme önerir
 
 ## Kurulum
 
-Gereksinimler: Node.js 22.15+, Python 3.11+, git.
+Gereksinimler: Node.js 22.19+ (22 LTS), Python 3.11+ (python.org), Git.
+
+### Windows (ana kurulum: `C:\Projects\seotools`)
+
+1. [Git for Windows](https://git-scm.com/download/win), [Node.js 22 LTS](https://nodejs.org) ve
+   [Python 3.11+](https://www.python.org/downloads/windows/) ("Add python.exe to PATH" işaretli) kurun.
+   Kurduktan sonra açık terminalleri ve Claude Code'u **kapatıp yeniden açın**; çalışan süreçler yeni PATH'i görmez.
+2. PowerShell'de:
+
+   ```powershell
+   git clone https://github.com/ugrs2/seotools C:\Projects\seotools
+   cd C:\Projects\seotools
+   powershell -ExecutionPolicy Bypass -File scripts\kurulum.ps1
+   .venv\Scripts\python.exe -m seotools durum
+   ```
+
+   Repo özel (private) olduğu için ilk `git clone`'da Git Credential Manager GitHub girişi ister; tarayıcıda onaylayın.
+
+> Klasörü başka bir makineden **kopyalamayın**; `git clone` kullanın. Kopyalanacaksa `vendor\` ve `.venv\` hariç
+> kopyalayın; kurulum betiği bunları Windows için yeniden oluşturur (Linux'ta oluşmuş `node_modules` Windows'ta çalışmaz).
+
+### Linux / macOS
 
 ```bash
 git clone https://github.com/ugrs2/seotools && cd seotools
 bash scripts/kurulum.sh
+python -m seotools durum
 ```
 
-Betik FreeCrawl'ı test edilmiş sürümde `vendor/` altına indirir, CLI ve MCP sunucusunu derler (Electron
-indirilmez), `.venv` oluşturur ve `config/siteler.yaml` dosyasını örnekten kopyalar.
+Kurulum betiği FreeCrawl'ı test edilmiş sürümde `vendor/` altına indirir, CLI ve MCP sunucusunu derler
+(Electron indirilmez), `.venv` oluşturur ve `config/siteler.yaml` dosyasını örnekten kopyalar.
 
 `config/siteler.yaml` içine sitelerinizi ekleyin; özellikle `sayfa_turleri` regex'leri haber/kategori/etiket
 sayfalarını doğru ayırmak için önemli (bkz. `config/siteler.example.yaml`).
 
-```bash
-.venv/bin/python -m seotools durum
+Aşağıdaki örneklerde `python` = Windows'ta `.venv\Scripts\python.exe`, Linux'ta `.venv/bin/python`.
+
+**Windows PowerShell 5.1 ve Türkçe karakterler:** seotools çıktısını dosyaya yönlendirirken veya pipe'larken
+(`> log`, `| Tee-Object`) karakterler bozuk görünürse oturumda önce şunu çalıştırın (kalıcı olması için `$PROFILE`'a ekleyin):
+
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 ```
 
 ## GSC bağlantısı
@@ -42,23 +69,29 @@ Bir kez yapılır.
      token **7 günde** geçersiz olur. Doğrulanmamış uygulama uyarısı çıkar, kendi hesabınız için "Devam" diyebilirsiniz.
 4. **Clients → Create client → Desktop app** → JSON dosyasını indirin.
 5. Girişi yapın:
-   - **Tarayıcısı olan makinede:**
+   - **Tarayıcısı olan makinede** (Windows sunucuda bu yol; tarayıcı aynı makinede açılır). Varsayılan tarayıcı
+     Edge veya Chrome olmalı: Windows Server 2016/2019'da varsayılan IE11 ve Gelişmiş Güvenlik Yapılandırması
+     Google girişini engeller. Komut onay gelene kadar (en fazla 10 dk) bekler; kendi PowerShell pencerenizde çalıştırın.
      ```bash
-     .venv/bin/python -m seotools gsc-giris --istemci ~/Downloads/client_secret_XXXX.json
+     python -m seotools gsc-giris --istemci C:\Users\<kullanici>\Downloads\client_secret_XXXX.json
      ```
-     Tarayıcı açılır, onaylarsınız, token `~/.config/seotools/gsc_token.json` dosyasına (izin 600) kaydedilir.
+     Tarayıcı açılır, onaylarsınız, token kullanıcı profilinde `.config\seotools\gsc_token.json` dosyasına kaydedilir
+     (Windows: `C:\Users\<kullanici>\.config\seotools\`; Linux: `~/.config/seotools/`, izin 600).
+     Zamanlanmış görev başka bir kullanıcıyla çalışacaksa girişi o kullanıcıyla yapın veya `SEOTOOLS_HOME` ile ortak bir dizin verin.
    - **Uzak sunucuda (tarayıcı yok):**
      ```bash
-     .venv/bin/python -m seotools gsc-giris --istemci client_secret.json --baslat
+     python -m seotools gsc-giris --istemci client_secret.json --baslat
      ```
      Verilen adresi kendi tarayıcınızda açıp onaylayın. Tarayıcı açılmayan bir `http://127.0.0.1:8765/?...code=...`
      adresine gider; o adresi kopyalayıp şunu çalıştırın:
      ```bash
-     .venv/bin/python -m seotools gsc-giris --bitir '<adres>'
+     python -m seotools gsc-giris --bitir "<adres>"
      ```
+   Yerel giriş `127.0.0.1:8765` portunu dinler. Port Windows'ta ayrılmış/kullanımdaysa `GSC_OAUTH_PORT` ortam
+   değişkeniyle başka bir port verin (ör. `$env:GSC_OAUTH_PORT = 53682`) veya `--baslat` / `--bitir` akışını kullanın.
 6. Kontrol:
    ```bash
-   .venv/bin/python -m seotools gsc-mulkler
+   python -m seotools gsc-mulkler
    ```
 
 ### Kalıcı kimlik bilgisi (geçici ortamlar için)
@@ -89,9 +122,9 @@ Claude Code içinde:
 Komut satırından:
 
 ```bash
-.venv/bin/python -m seotools denetim ornekhaber              # tam denetim
-.venv/bin/python -m seotools denetim ornekhaber --gsc-yok    # sadece crawl + haber kuralları
-.venv/bin/python -m seotools analiz ornekhaber               # son veriyle sadece raporu yeniden üret
+python -m seotools denetim ornekhaber              # tam denetim
+python -m seotools denetim ornekhaber --gsc-yok    # sadece crawl + haber kuralları
+python -m seotools analiz ornekhaber               # son veriyle sadece raporu yeniden üret
 ```
 
 ### Çıktılar
@@ -125,10 +158,21 @@ raporlar/<site>/SON.md             # en son rapora bağlantı
    (Google sınırı mülk başına günlük 2000).
 6. **Kurallar ve rapor:** Her bulgu grubu önem, trafik etkisi ve URL sayısına göre puanlanıp sıralanır.
 
+## Zamanlanmış denetim (Windows Görev Zamanlayıcı)
+
+Örnek: her pazartesi 03:30'da tam denetim.
+
+```powershell
+schtasks /Create /TN "seotools-ornekhaber" /SC WEEKLY /D MON /ST 03:30 /RU <kullanici> /RP * `
+  /TR "cmd /c cd /d C:\Projects\seotools && .venv\Scripts\python.exe -m seotools denetim ornekhaber >> data\zamanlanmis.log 2>&1"
+```
+
+Rapor `raporlar\ornekhaber\SON.md` üzerinden Claude Code ile `/denetim` veya `/karsilastir` ile yorumlanabilir.
+
 ## Geliştirme
 
 ```bash
-.venv/bin/python -m unittest discover -s tests -t .
+python -m unittest discover -s tests -t .
 ```
 
 Yeni kural: `seotools/rules_meta.py` → tanım, `seotools/analyze.py` → kural fonksiyonu, `tests/` → test.

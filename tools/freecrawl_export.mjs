@@ -27,7 +27,8 @@ const { ISSUE_GROUPS, ISSUE_SEVERITY } = await imp('packages/shared-types/dist/i
 let TR = {};
 try {
   ({ TR_LABELS: TR } = await imp('apps/desktop/src/renderer/src/i18n/labels/tr.ts'));
-} catch {
+} catch (e) {
+  console.error(`Uyarı: Türkçe etiketler yüklenemedi, İngilizce kullanılacak (Node 22.18+ gerekli): ${e?.code ?? e?.message}`);
   TR = {};
 }
 

@@ -46,7 +46,10 @@ class AuthMissing(RuntimeError):
 def _write_private(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1), encoding="utf-8")
-    os.chmod(path, 0o600)
+    try:
+        os.chmod(path, 0o600)  # Windows'ta etkisiz; dosya kullanıcı profilinin ACL'siyle korunur
+    except OSError:
+        pass
 
 
 def load_client(client_json: str | None = None) -> tuple[str, str]:
@@ -169,7 +172,13 @@ def interactive_login(client_json: str | None = None) -> Path:
         def log_message(self, *a):
             pass
 
-    srv = http.server.HTTPServer(("127.0.0.1", PORT), Handler)
+    try:
+        srv = http.server.HTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError as exc:
+        raise SystemExit(
+            f"127.0.0.1:{PORT} dinlenemedi ({exc}). Port Windows'ta ayrılmış veya kullanımda olabilir "
+            "(`netsh interface ipv4 show excludedportrange protocol=tcp`). GSC_OAUTH_PORT ortam değişkeniyle başka "
+            "bir port verin (ör. 53682) veya `gsc-giris --baslat` / `--bitir` akışını kullanın.")
     t = threading.Thread(target=srv.handle_request, daemon=True)
     t.start()
     print("Tarayıcıda şu adresi açın (otomatik açılmazsa):\n\n" + url + "\n")

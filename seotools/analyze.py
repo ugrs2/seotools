@@ -28,10 +28,20 @@ DEFAULT_PAGE_TYPES = [("anasayfa", r"^/$")]
 
 # --- Veri yükleme --------------------------------------------------------------
 
+def _ro_connect(db: Path) -> sqlite3.Connection:
+    # Path.as_uri() Windows'ta file:///C:/... üretir; düz f"file:{db}" ters eğik çizgilerle bozulur.
+    p = db.resolve()
+    if p.drive.startswith("\\\\"):  # UNC (\\sunucu\paylasim): SQLite URI'si authority kabul etmez
+        con = sqlite3.connect(str(p))
+        con.execute("PRAGMA query_only = ON")
+        return con
+    return sqlite3.connect(f"{p.as_uri()}?mode=ro", uri=True)
+
+
 def load_crawl_rows(db: Path) -> dict[str, dict]:
     if not db.exists():
         return {}
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    con = _ro_connect(db)
     con.row_factory = sqlite3.Row
     have = {r[1] for r in con.execute("PRAGMA table_info(urls)")}
     cols = [c for c in URL_COLS if c in have]
@@ -46,7 +56,7 @@ def load_crawl_rows(db: Path) -> dict[str, dict]:
 def load_sitemap_urls(db: Path) -> set[str]:
     if not db.exists():
         return set()
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    con = _ro_connect(db)
     try:
         return {norm_url(r[0]) for r in con.execute("SELECT url FROM sitemap_urls")}
     except sqlite3.Error:

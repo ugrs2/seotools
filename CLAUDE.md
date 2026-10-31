@@ -26,7 +26,12 @@ hem `RULES`'a tanım hem `analyze.py`'ye fonksiyon ekle, `tests/test_kurallar.py
 - `python -m seotools gsc-mulkler`: GSC mülkleri
 - Testler: `python -m unittest discover -s tests -t .`
 
-`.venv` varsa `.venv/bin/python` kullan.
+Ana kurulum **Windows sunucuda** (`C:\Projects\seotools`). Claude Code'un Bash aracı Windows'ta **Git Bash**'tir:
+komutlarda düz eğik çizgi kullan (ters eğik çizgiyi bash siler). Python yorumlayıcısı Windows'ta
+`.venv/Scripts/python.exe`, Linux/macOS'ta `.venv/bin/python` (aşağıda kısaca `python` yazıldı).
+Kurulum: `powershell -ExecutionPolicy Bypass -File scripts/kurulum.ps1` (Linux: `bash scripts/kurulum.sh`).
+`gsc-giris` tarayıcı onayını 10 dakikaya kadar bekler; kullanıcıdan kendi PowerShell penceresinde çalıştırmasını iste.
+Durum, açık işler ve sıradaki adımlar için `docs/DEVAM.md` dosyasına bak.
 
 ## Sorunları detaylandırırken
 
