@@ -30,8 +30,10 @@ Kurulum yeri: Windows sunucu, `C:\Projects\seotools`, Claude Code bu klasörde �
 - GSC kuralları sentetik GSC verisiyle uçtan uca denendi
 
 **Henüz denenmedi:**
-1. **Windows'ta hiçbir şey çalıştırılmadı.** `scripts/kurulum.ps1` sözdizimi bile çalıştırılarak doğrulanmadı.
-   Yol, kodlama (UTF-8 konsol) ve sqlite URI düzeltmeleri yapıldı ama sahada test edilmeli.
+1. **Windows'ta hiçbir şey çalıştırılmadı.** `scripts/kurulum.ps1` sözdizimi bile çalıştırılarak doğrulanmadı
+   (PowerShell ortamda yoktu). Bağımsız bir Windows uyumluluk incelemesi yapıldı ve bulguları uygulandı: 5.1'de native
+   stderr'in betiği durdurması, `npm ci`, PATH yenileme, Node 22.19 alt sınırı, sqlite URI/UNC, UTF-8 konsol,
+   OAuth port hatası, Git Bash için düz eğik çizgi. Yine de sahada test edilmeli.
 2. **Gerçek GSC API çağrıları** (kimlik bilgisi yoktu): `searchAnalytics.query` (`type`: web/discover/googleNews/news),
    `sitemaps.list`, `urlInspection.index.inspect`.
 3. **Gerçek bir haber sitesi**: NewsArticle ayrıştırma ve haber sitemap kuralları yalnızca örnek veriyle test edildi.
@@ -40,15 +42,19 @@ Kurulum yeri: Windows sunucu, `C:\Projects\seotools`, Claude Code bu klasörde �
 
 ## Sıradaki adımlar
 
-1. Kurulum: `powershell -ExecutionPolicy Bypass -File scripts\kurulum.ps1` → `.venv\Scripts\python.exe -m seotools durum`.
-   Hata olursa düzelt, bu dosyaya not et.
-2. Testler: `.venv\Scripts\python.exe -m unittest discover -s tests -t .` (Windows'ta da geçmeli).
-3. `config\siteler.yaml`: kullanıcıdan her site için ana URL, GSC mülk adı ve URL kalıplarını al
+(Claude Code'un Bash aracı Git Bash'tir; aşağıdaki komutlar düz eğik çizgiyle yazıldı.)
+
+1. Kurulum: `powershell -ExecutionPolicy Bypass -File scripts/kurulum.ps1` → `.venv/Scripts/python.exe -m seotools durum`.
+   Hata olursa düzelt, bu dosyaya not et. Node/Python/Git kurulumdan sonra görünmüyorsa kullanıcıdan Claude Code'u
+   yeniden başlatmasını iste (PATH).
+2. Testler: `.venv/Scripts/python.exe -m unittest discover -s tests -t .` (Windows'ta da geçmeli).
+3. `config/siteler.yaml`: kullanıcıdan her site için ana URL, GSC mülk adı ve URL kalıplarını al
    (haber detay, kategori, etiket, yazar, galeri, video). `sayfa_turleri` regex'lerini gerçek URL örnekleriyle doğrula.
 4. İlk crawl, GSC'siz ve küçük: `crawl.max_url: 2000` ile `denetim <site> --gsc-yok`. `ozet.md`'deki
    "Sayfa türleri" dağılımına bak; "diger" çok yüksekse regex'leri düzelt. Haber sayfalarında NewsArticle
-   doğru okunuyor mu `export\heads.jsonl` üzerinden kontrol et.
-5. GSC: README → "GSC bağlantısı". Sunucuda tarayıcı varsa `gsc-giris --istemci <json>` yeterli.
+   doğru okunuyor mu `export/heads.jsonl` üzerinden kontrol et.
+5. GSC: README → "GSC bağlantısı" ve `/gsc-baglan`. `gsc-giris` uzun süre bekler; kullanıcı kendi PowerShell
+   penceresinde çalıştırmalı. Varsayılan tarayıcı Edge/Chrome olmalı (IE11 Google girişini engeller).
    Ardından `gsc-mulkler` ile mülk adlarını `siteler.yaml` ile eşleştir.
 6. Tam denetim ve sonuçların kullanıcıyla birlikte değerlendirilmesi. Gereksiz gürültü üreten kuralların eşiklerini
    (`esikler`) ayarla. Kural yanlış pozitif veriyorsa testle birlikte düzelt.
@@ -56,6 +62,9 @@ Kurulum yeri: Windows sunucu, `C:\Projects\seotools`, Claude Code bu klasörde �
 
 ## Bilinen riskler / dikkat
 
+- Node alt sınırı 22.19: FreeCrawl'ın kilitli undici 8 sürümü bunu istiyor; TR etiketleri için de 22.18+ gerekiyor.
+- `kurulum.ps1` tüm native komutları `Native` yardımcısıyla çalıştırır (Windows PowerShell 5.1'de yönlendirilmiş
+  stderr satırları 'Stop' altında betiği sonlandırmasın diye). Yeni native komut eklerken bunu kullan.
 - FreeCrawl CLI, `--json` modunda 4xx/5xx bulunca sıfır olmayan çıkış kodu verir; `freecrawl.py` bunu hata saymaz, JSON'a bakar.
 - FreeCrawl gövdeleri zstd + sözlükle sıkıştırır; HTML'e Python'dan değil `freecrawl_export.mjs` / MCP `get_url_source` ile erişilir.
 - `indexability` değerleri: `indexable` veya `non-indexable:<neden>` (noindex, canonical, redirect, client-error, server-error, robots-blocked, no-response).

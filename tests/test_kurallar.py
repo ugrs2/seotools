@@ -118,9 +118,6 @@ class GscKurallari(unittest.TestCase):
         self.assertEqual(sorgular, ["q2"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class HaberSitemap(unittest.TestCase):
     def test_dogrulama(self):
@@ -167,3 +164,7 @@ class OAuth(unittest.TestCase):
                     gsc_auth.finish_login("http://127.0.0.1:8765/?state=YANLIS&code=x")
             finally:
                 del os.environ["GSC_CLIENT_ID"], os.environ["GSC_CLIENT_SECRET"]
+
+
+if __name__ == "__main__":
+    unittest.main()

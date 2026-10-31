@@ -13,18 +13,26 @@ raporu okuyup sorunları kanıtla açıklar ve .NET tarafında düzeltme önerir
 
 ## Kurulum
 
-Gereksinimler: Node.js 22.15+, Python 3.11+, Git.
+Gereksinimler: Node.js 22.19+ (22 LTS), Python 3.11+ (python.org), Git.
 
 ### Windows (ana kurulum: `C:\Projects\seotools`)
 
-PowerShell'de:
+1. [Git for Windows](https://git-scm.com/download/win), [Node.js 22 LTS](https://nodejs.org) ve
+   [Python 3.11+](https://www.python.org/downloads/windows/) ("Add python.exe to PATH" işaretli) kurun.
+   Kurduktan sonra açık terminalleri ve Claude Code'u **kapatıp yeniden açın**; çalışan süreçler yeni PATH'i görmez.
+2. PowerShell'de:
 
-```powershell
-git clone https://github.com/ugrs2/seotools C:\Projects\seotools
-cd C:\Projects\seotools
-powershell -ExecutionPolicy Bypass -File scripts\kurulum.ps1
-.venv\Scripts\python.exe -m seotools durum
-```
+   ```powershell
+   git clone https://github.com/ugrs2/seotools C:\Projects\seotools
+   cd C:\Projects\seotools
+   powershell -ExecutionPolicy Bypass -File scripts\kurulum.ps1
+   .venv\Scripts\python.exe -m seotools durum
+   ```
+
+   Repo özel (private) olduğu için ilk `git clone`'da Git Credential Manager GitHub girişi ister; tarayıcıda onaylayın.
+
+> Klasörü başka bir makineden **kopyalamayın**; `git clone` kullanın. Kopyalanacaksa `vendor\` ve `.venv\` hariç
+> kopyalayın; kurulum betiği bunları Windows için yeniden oluşturur (Linux'ta oluşmuş `node_modules` Windows'ta çalışmaz).
 
 ### Linux / macOS
 
@@ -42,6 +50,13 @@ sayfalarını doğru ayırmak için önemli (bkz. `config/siteler.example.yaml`)
 
 Aşağıdaki örneklerde `python` = Windows'ta `.venv\Scripts\python.exe`, Linux'ta `.venv/bin/python`.
 
+**Windows PowerShell 5.1 ve Türkçe karakterler:** seotools çıktısını dosyaya yönlendirirken veya pipe'larken
+(`> log`, `| Tee-Object`) karakterler bozuk görünürse oturumda önce şunu çalıştırın (kalıcı olması için `$PROFILE`'a ekleyin):
+
+```powershell
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+```
+
 ## GSC bağlantısı
 
 Bir kez yapılır.
@@ -54,7 +69,9 @@ Bir kez yapılır.
      token **7 günde** geçersiz olur. Doğrulanmamış uygulama uyarısı çıkar, kendi hesabınız için "Devam" diyebilirsiniz.
 4. **Clients → Create client → Desktop app** → JSON dosyasını indirin.
 5. Girişi yapın:
-   - **Tarayıcısı olan makinede** (Windows sunucuda bu yol; tarayıcı aynı makinede açılır):
+   - **Tarayıcısı olan makinede** (Windows sunucuda bu yol; tarayıcı aynı makinede açılır). Varsayılan tarayıcı
+     Edge veya Chrome olmalı: Windows Server 2016/2019'da varsayılan IE11 ve Gelişmiş Güvenlik Yapılandırması
+     Google girişini engeller. Komut onay gelene kadar (en fazla 10 dk) bekler; kendi PowerShell pencerenizde çalıştırın.
      ```bash
      python -m seotools gsc-giris --istemci C:\Users\<kullanici>\Downloads\client_secret_XXXX.json
      ```
@@ -68,8 +85,10 @@ Bir kez yapılır.
      Verilen adresi kendi tarayıcınızda açıp onaylayın. Tarayıcı açılmayan bir `http://127.0.0.1:8765/?...code=...`
      adresine gider; o adresi kopyalayıp şunu çalıştırın:
      ```bash
-     python -m seotools gsc-giris --bitir '<adres>'
+     python -m seotools gsc-giris --bitir "<adres>"
      ```
+   Yerel giriş `127.0.0.1:8765` portunu dinler. Port Windows'ta ayrılmış/kullanımdaysa `GSC_OAUTH_PORT` ortam
+   değişkeniyle başka bir port verin (ör. `$env:GSC_OAUTH_PORT = 53682`) veya `--baslat` / `--bitir` akışını kullanın.
 6. Kontrol:
    ```bash
    python -m seotools gsc-mulkler

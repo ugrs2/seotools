@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from .config import FREECRAWL_DIR, ROOT, Site
@@ -13,11 +14,16 @@ CLI = FREECRAWL_DIR / "apps" / "cli" / "dist" / "index.js"
 EXPORTER = ROOT / "tools" / "freecrawl_export.mjs"
 
 
+KURULUM = ("powershell -ExecutionPolicy Bypass -File scripts\\kurulum.ps1" if os.name == "nt"
+           else "bash scripts/kurulum.sh")
+
+
 def _check() -> None:
     if not shutil.which("node"):
-        raise SystemExit("Node.js bulunamadı (22.15+ gerekli). scripts/kurulum.sh'ye bakın.")
+        raise SystemExit(f"Node.js bulunamadı (22.19+ gerekli). Kurulum: `{KURULUM}`. Node yeni kurulduysa "
+                         "terminali / Claude Code'u yeniden açın.")
     if not CLI.exists():
-        raise SystemExit(f"FreeCrawl CLI derlenmemiş: {CLI}\nÖnce `bash scripts/kurulum.sh` çalıştırın.")
+        raise SystemExit(f"FreeCrawl CLI derlenmemiş: {CLI}\nÖnce `{KURULUM}` çalıştırın.")
 
 
 def _env() -> dict[str, str]:
@@ -104,4 +110,6 @@ def export(db: Path, out_dir: Path) -> dict:
     )
     if proc.returncode != 0:
         raise SystemExit(f"Dışa aktarma başarısız: {proc.stderr[-2000:]}")
+    if proc.stderr.strip():
+        print(proc.stderr.strip()[-2000:], file=sys.stderr)
     return json.loads(proc.stdout.strip().splitlines()[-1])

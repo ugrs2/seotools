@@ -4,8 +4,8 @@ argument-hint: <site-adi> [--gsc-yok | --inceleme-yok | --crawl-yok --calisma <a
 ---
 `$ARGUMENTS` için SEO denetimi yap.
 
-1. `python -m seotools durum` ile kurulumu kontrol et (Windows: `.venv\Scripts\python.exe`). FreeCrawl yoksa
-   `powershell -ExecutionPolicy Bypass -File scripts\kurulum.ps1` öner (Linux/macOS: `bash scripts/kurulum.sh`). GSC bağlı değilse kullanıcıya söyle, `--gsc-yok` ile devam etmeyi teklif et.
+1. `python -m seotools durum` ile kurulumu kontrol et (Windows/Git Bash: `.venv/Scripts/python.exe`). FreeCrawl yoksa
+   `powershell -ExecutionPolicy Bypass -File scripts/kurulum.ps1` öner (Linux/macOS: `bash scripts/kurulum.sh`). GSC bağlı değilse kullanıcıya söyle, `--gsc-yok` ile devam etmeyi teklif et.
 2. `python -m seotools denetim $ARGUMENTS` komutunu **arka planda** çalıştır (büyük sitelerde uzun sürer), logu izle.
 3. Bitince `raporlar/<site>/SON.md` üzerinden `ozet.md`'yi oku.
 4. Kullanıcıya Türkçe bir yönetici özeti ver:

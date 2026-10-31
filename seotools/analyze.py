@@ -30,7 +30,12 @@ DEFAULT_PAGE_TYPES = [("anasayfa", r"^/$")]
 
 def _ro_connect(db: Path) -> sqlite3.Connection:
     # Path.as_uri() Windows'ta file:///C:/... üretir; düz f"file:{db}" ters eğik çizgilerle bozulur.
-    return sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)
+    p = db.resolve()
+    if p.drive.startswith("\\\\"):  # UNC (\\sunucu\paylasim): SQLite URI'si authority kabul etmez
+        con = sqlite3.connect(str(p))
+        con.execute("PRAGMA query_only = ON")
+        return con
+    return sqlite3.connect(f"{p.as_uri()}?mode=ro", uri=True)
 
 
 def load_crawl_rows(db: Path) -> dict[str, dict]:
