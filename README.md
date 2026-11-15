@@ -48,6 +48,12 @@ Kurulum betiği FreeCrawl'ı test edilmiş sürümde `vendor/` altına indirir, 
 `config/siteler.yaml` içine sitelerinizi ekleyin; özellikle `sayfa_turleri` regex'leri haber/kategori/etiket
 sayfalarını doğru ayırmak için önemli (bkz. `config/siteler.example.yaml`).
 
+En kolayı arayüz: `python -m seotools arayuz` → http://127.0.0.1:8710/ (yalnızca bu makineden açılır).
+Site URL'sini yazıp **URL örneklerini topla** dediğinizde sitemap'ler ve anasayfa okunur, URL'ler kalıplara
+ayrılır (`/kategori/{slug}`, `/haber/{slug}-{id}`...). Her kalıbın türünü seçersiniz; regex'ler oluşur ve örneklerle
+anında denenir. **Kaydet** `siteler.yaml`'ı yazar (önceki hali `siteler.yaml.bak`; dosyadaki yorumlar korunmaz).
+Kayıtlı bir site için denetim de buradan başlatılıp rapor görülebilir.
+
 Aşağıdaki örneklerde `python` = Windows'ta `.venv\Scripts\python.exe`, Linux'ta `.venv/bin/python`.
 
 **Windows PowerShell 5.1 ve Türkçe karakterler:** seotools çıktısını dosyaya yönlendirirken veya pipe'larken

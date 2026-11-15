@@ -24,6 +24,8 @@ hem `RULES`'a tanım hem `analyze.py`'ye fonksiyon ekle, `tests/test_kurallar.py
 - `python -m seotools denetim <site>`: tam denetim. Büyük sitelerde uzun sürer, arka planda çalıştır ve logu izle.
 - `python -m seotools analiz <site> [--calisma <ad>]`: veriyi yeniden çekmeden kuralları çalıştırır ve raporu üretir
 - `python -m seotools gsc-mulkler`: GSC mülkleri
+- `python -m seotools arayuz [--port 8710]`: site yapılandırma arayüzü (`seotools/arayuz.py` + `arayuz.html`).
+  Kullanıcı siteleri buradan ekler; uzun süre çalışır, kullanıcının kendi terminalinde başlatılmalı.
 - Testler: `python -m unittest discover -s tests -t .`
 
 Ana kurulum **Windows sunucuda** (`C:\Projects\seotools`). Claude Code'un Bash aracı Windows'ta **Git Bash**'tir:
