@@ -7,6 +7,9 @@ __pycache__/
 .pytest_cache/
 # Arayüzün kayıttan önce aldığı yedek
 config/*.bak
+# Site listesi ve raporlar (GSC trafik verisi içerir) — repo public olabilir
+config/siteler.yaml
+raporlar/
 # Kimlik bilgileri asla repoya girmesin
 client_secret*.json
 *token*.json
